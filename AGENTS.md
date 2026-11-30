@@ -392,8 +392,10 @@ expect(token).to match_tag_end("b")
 - `spec/support/markdown_it/discourse.json` records what the setup is
   taken from: the Discourse commit, the markdown-it and linkify-it
   versions in its `pnpm-lock.yaml`, the site setting defaults and a hash
-  of each Discourse file `cook.mjs` copies options from. `node
-  spec/support/markdown_it/sync.mjs` updates it (and `package.json`) from
+  of each Discourse function `cook.mjs` copies options from (`sources`;
+  of `setup.js` and `engine.js` only the named functions, so a change in
+  the rest of the file is no difference). `node
+  spec/support/markdown_it/sync.mjs` updates it (and `package.json`) to
   Discourse main; when a hash changed, read the compare link it prints and
   update `cook.mjs` if needed. `--check` only reports, the weekly
   `discourse-sync.yml` workflow runs it. Dependabot does not watch this
@@ -433,8 +435,13 @@ few minutes the first time):
   cached by the commits in `discourse.json`, so the job takes half a
   minute. The test jobs of `main.yml` do not build it.
 - `sync.mjs` records the discourse-bbcode commit and hashes the files the
-  engine is built from, next to the markdown-it ones, so the weekly check
-  reports when Discourse changes them.
+  engine is built from (`engine_sources`). A changed one does not fail
+  `--check`, it is only listed in the summary of the job: the engine runs
+  that code itself, so a hash says little. Instead the `engine` job of
+  the weekly `discourse-sync.yml` workflow moves `discourse.json` to
+  Discourse main in its checkout, builds the engine and runs
+  `rspec --tag discourse_engine`. It fails when Discourse changed
+  something the build or the specs depend on.
 
 ## Mutation Testing
 

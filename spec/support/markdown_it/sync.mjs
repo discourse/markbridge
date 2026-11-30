@@ -8,27 +8,29 @@
 // - the markdown-it and linkify-it versions from pnpm-lock.yaml, as resolved
 //   for frontend/discourse-markdown-it
 // - the defaults of the site settings that cook.mjs turns into options
-// - a SHA-256 of every file the options in cook.mjs come from, and of the
-//   files the Discourse engine (spec/support/discourse_engine) is built
-//   from or loads
+// - a SHA-256 of the functions the options in cook.mjs come from (`sources`)
+// - a SHA-256 of the files the Discourse engine (spec/support/discourse_engine)
+//   is built from or loads (`engine_sources`)
 //
 // and from discourse/discourse-bbcode at its main: the commit and a SHA-256
 // of its markdown features, which the engine loads too.
 //
-// Without --check it writes discourse.json and package.json and runs
-// `npm install` when a version changed. A changed source hash means Discourse
-// changed a file cook.mjs copies from, or one the engine builds from: read
-// the diff (the script prints the compare link) and update cook.mjs or
-// build.mjs if needed.
+// Without --check it writes discourse.json and package.json with the new
+// commits and runs `npm install` when a version changed. A changed hash in
+// `sources` means Discourse changed code cook.mjs copies from: read the diff
+// (the script prints the compare link) and update cook.mjs if needed.
 //
-// With --check it writes nothing and exits with 1 when something is
-// different. A new commit alone is no difference.
+// With --check it writes nothing and exits with 1 when a version, a site
+// setting default or a hash in `sources` is different. A new commit alone is
+// no difference. A changed engine file is only listed: hashes say little
+// about an engine that runs Discourse's own code, so the weekly workflow
+// builds the engine from Discourse main and runs its examples instead.
 //
 // GITHUB_TOKEN is used for the GitHub API when it is set.
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { settingDefaults } from "./site_settings.mjs";
 
@@ -42,14 +44,21 @@ const SITE_SETTINGS = [
   "markdown_typographer_quotation_marks",
   "markdown_linkify_tlds",
 ];
+// What cook.mjs copies its options from. Of a file with `parts` only these
+// functions are hashed, so a change somewhere else in the file is no
+// difference.
 const SOURCES = [
-  // What cook.mjs copies its options from.
-  "frontend/discourse-markdown-it/src/setup.js",
-  "frontend/discourse-markdown-it/src/engine.js",
+  { path: "frontend/discourse-markdown-it/src/setup.js", parts: ["#makeEngine"] },
+  {
+    path: "frontend/discourse-markdown-it/src/engine.js",
+    parts: ["makeEngine", "makeMarkdownIt", "setupUrlDecoding"],
+  },
   "frontend/discourse-markdown-it/src/features/newline.js",
   "frontend/discourse-markdown-it/src/features/paragraph.js",
   "frontend/discourse-markdown-it/src/features/custom-typographer-replacements.js",
-  // What the engine is built from and what it loads.
+];
+// What the engine is built from and what it loads.
+const ENGINE_SOURCES = [
   "lib/pretty_text/core_bundle.rb",
   "frontend/pretty-text-processor/build.mjs",
   "frontend/pretty-text-processor/pretty-text-ruby-interface.js",
@@ -142,12 +151,40 @@ function siteSettings(yaml) {
   return defaults;
 }
 
+// The text of a function or a method: from the line that defines it to the
+// closing brace with the same indentation as that line.
+function partOf(text, name, path) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const definition = new RegExp(
+    `^( *)(?:(?:export )?(?:default )?(?:async )?function\\*? ${escaped}\\(` +
+      `|(?:async )?${escaped}\\(.*\\) \\{$)`,
+    "gm"
+  );
+  const matches = [...text.matchAll(definition)];
+  if (matches.length !== 1) {
+    fail(`${matches.length} definitions of ${name} in ${path}, expected one`);
+  }
+
+  const [{ index, 1: indent }] = matches;
+  const end = text.indexOf(`\n${indent}}\n`, index);
+  if (end === -1) {
+    fail(`no end of ${name} in ${path}`);
+  }
+  return text.slice(index, end + indent.length + 2);
+}
+
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
-const hashes = async (repo, commit, paths) =>
+const hashesOf = async (repo, commit, source) => {
+  const { path, parts } = typeof source === "string" ? { path: source } : source;
+  const text = await fileOf(repo, commit, path);
+  if (!parts) {
+    return [[path, sha256(text)]];
+  }
+  return parts.map((name) => [`${path} (${name})`, sha256(partOf(text, name, path))]);
+};
+const hashes = async (repo, commit, sources) =>
   Object.fromEntries(
-    await Promise.all(
-      paths.map(async (path) => [path, sha256(await fileOf(repo, commit, path))])
-    )
+    (await Promise.all(sources.map((source) => hashesOf(repo, commit, source)))).flat()
   );
 
 const latest = {
@@ -155,6 +192,7 @@ const latest = {
   packages: packages(await file("pnpm-lock.yaml")),
   site_settings: siteSettings(await file("config/site_settings.yml")),
   sources: await hashes(REPO, commit, SOURCES),
+  engine_sources: await hashes(REPO, commit, ENGINE_SOURCES),
   discourse_bbcode: {
     commit: bbcodeCommit,
     sources: await hashes(BBCODE_REPO, bbcodeCommit, BBCODE_SOURCES),
@@ -163,56 +201,103 @@ const latest = {
 
 const current = JSON.parse(readFileSync(here("discourse.json"), "utf8"));
 
-// The sections compared key by key; the commits are not among them.
+// The sections compared key by key; the commits are not among them. A
+// difference in a section that fails makes --check exit with 1, the others
+// are only listed.
 const sections = {
-  packages: [current.packages, latest.packages],
-  site_settings: [current.site_settings, latest.site_settings],
-  sources: [current.sources, latest.sources],
-  "discourse-bbcode sources": [
-    current.discourse_bbcode?.sources,
-    latest.discourse_bbcode.sources,
-  ],
+  packages: { fails: true, pair: [current.packages, latest.packages] },
+  site_settings: { fails: true, pair: [current.site_settings, latest.site_settings] },
+  sources: { fails: true, pair: [current.sources, latest.sources] },
+  engine_sources: {
+    fails: false,
+    pair: [current.engine_sources, latest.engine_sources],
+  },
+  "discourse-bbcode sources": {
+    fails: false,
+    pair: [current.discourse_bbcode?.sources, latest.discourse_bbcode.sources],
+  },
 };
 
 const differences = [];
-for (const [section, [before, after]] of Object.entries(sections)) {
+for (const [section, { fails, pair: [before, after] }] of Object.entries(sections)) {
   const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after)]);
   for (const key of keys) {
     const was = JSON.stringify(before?.[key]);
     const is = JSON.stringify(after[key]);
     if (was !== is) {
-      differences.push({ section, key, before: was, after: is });
+      differences.push({ section, fails, key, before: was, after: is });
     }
   }
 }
+const failing = differences.filter(({ fails }) => fails);
+const listed = differences.filter(({ fails }) => !fails);
+
+// Everything printed also goes into the summary of the GitHub Actions job,
+// where a changed engine file can be seen without opening the log.
+const report = [];
+const say = (line = "") => {
+  console.log(line);
+  report.push(line);
+};
+const compare = (repo, from, to) => `https://github.com/${repo}/compare/${from}...${to}`;
 
 if (differences.length === 0) {
-  console.log(`In sync with ${REPO}@${commit} and ${BBCODE_REPO}@${bbcodeCommit}.`);
-  process.exit(0);
+  say(`In sync with ${REPO}@${commit} and ${BBCODE_REPO}@${bbcodeCommit}.`);
 }
 
-for (const { section, key, before, after } of differences) {
-  console.log(`${section} ${key}: ${before} -> ${after}`);
+for (const { section, key, before, after } of failing) {
+  say(`${section} ${key}: ${before} -> ${after}`);
 }
-if (differences.some(({ section }) => section === "sources")) {
-  console.log(
-    `\nRead what changed and update cook.mjs or build.mjs if needed:\n` +
-      `https://github.com/${REPO}/compare/${current.commit}...${commit}`
+if (failing.some(({ section }) => section === "sources")) {
+  say();
+  say("Read what changed and update cook.mjs if needed:");
+  say(compare(REPO, current.commit, commit));
+}
+
+if (listed.length > 0) {
+  if (failing.length > 0) {
+    say();
+  }
+  say("Changed in the files the engine is built from or loads:");
+  for (const { section, key } of listed) {
+    say(`- ${section === "engine_sources" ? "" : `${BBCODE_REPO}: `}${key}`);
+  }
+  say();
+  say(
+    "This is no failure: the engine runs this code itself. The weekly " +
+      "workflow builds the engine from Discourse main and runs its examples; " +
+      "when they fail, the diff is here:"
   );
+  if (listed.some(({ section }) => section === "engine_sources")) {
+    say(compare(REPO, current.commit, commit));
+  }
+  if (current.discourse_bbcode && listed.some(({ section }) => section !== "engine_sources")) {
+    say(compare(BBCODE_REPO, current.discourse_bbcode.commit, bbcodeCommit));
+  }
 }
-if (
-  current.discourse_bbcode &&
-  differences.some(({ section }) => section === "discourse-bbcode sources")
-) {
-  console.log(
-    `\nRead what changed in the plugin:\n` +
-      `https://github.com/${BBCODE_REPO}/compare/${current.discourse_bbcode.commit}...${bbcodeCommit}`
+
+if (args.check && failing.length > 0) {
+  say();
+  say("Run `node spec/support/markdown_it/sync.mjs` to update.");
+}
+
+if (process.env.GITHUB_STEP_SUMMARY) {
+  appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    `### Sync with Discourse\n\n\`\`\`\n${report.join("\n")}\n\`\`\`\n`
   );
 }
 
 if (args.check) {
-  console.log(`\nRun \`node spec/support/markdown_it/sync.mjs\` to update.`);
-  process.exit(1);
+  process.exit(failing.length > 0 ? 1 : 0);
+}
+
+if (
+  differences.length === 0 &&
+  current.commit === commit &&
+  current.discourse_bbcode?.commit === bbcodeCommit
+) {
+  process.exit(0);
 }
 
 writeFileSync(here("discourse.json"), `${JSON.stringify(latest, null, 2)}\n`);

@@ -10,10 +10,18 @@ permissions:
   contents: read
 
 # spec/support/markdown_it cooks the specs' Markdown with markdown-it, set up
-# like Discourse. This job fails when Discourse main has another markdown-it
-# version, other site setting defaults, or changed one of the files the
-# options come from. Run `node spec/support/markdown_it/sync.mjs` locally to
+# like Discourse, and spec/support/discourse_engine builds Discourse's own
+# engine from the commits in discourse.json.
+#
+# `check` fails when Discourse main has another markdown-it version, other
+# site setting defaults, or changed one of the functions the options in
+# cook.mjs come from. Run `node spec/support/markdown_it/sync.mjs` locally to
 # update, and read the compare link it prints.
+#
+# `engine` builds the engine from Discourse main and runs the examples that
+# cook with it. It fails when Discourse changed something the build or the
+# specs depend on. Changed files the engine is built from are only listed in
+# the summary of `check`, the engine runs that code itself.
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -34,8 +42,56 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  engine:
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            spec/support/markdown_it/package-lock.json
+            spec/support/discourse_engine/package-lock.json
+
+      - name: Install markdown-it and the engine builder
+        run: |
+          npm ci --prefix spec/support/markdown_it
+          npm ci --prefix spec/support/discourse_engine
+
+      # Only in this checkout: discourse.json names the commits of Discourse
+      # main and of discourse-bbcode main afterwards.
+      - name: Move to Discourse main
+        run: node spec/support/markdown_it/sync.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # No cache: the commit is a new one in almost every run.
+      - name: Build the engine
+        run: bin/discourse-engine
+
+      - name: Run the engine examples
+        env:
+          MARKDOWN_IT_REQUIRED: '1'
+          DISCOURSE_ENGINE_REQUIRED: '1'
+        run: bundle exec rspec --tag discourse_engine
+
   report:
-    needs: [check]
+    needs: [check, engine]
     if: always() && github.event_name == 'schedule'
     permissions:
       issues: write

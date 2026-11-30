@@ -4,7 +4,8 @@
 // and writes one answer per line to stdout, {"id": 1, "html": "…"}.
 //
 // The options come from these Discourse files (the commit is in
-// discourse.json, `node sync.mjs` updates it):
+// discourse.json, `node sync.mjs` updates it). sync.mjs hashes the functions
+// named here, so when this list changes, change SOURCES in sync.mjs too:
 //
 // - frontend/discourse-markdown-it/src/setup.js (#makeEngine)
 //   html: true
@@ -13,6 +14,7 @@
 //   linkify: enable_markdown_linkify
 //   typographer: enable_markdown_typographer
 // - frontend/discourse-markdown-it/src/engine.js (makeEngine)
+//   the default preset, not "zero" (makeMarkdownIt)
 //   quotes: markdown_typographer_quotation_marks
 //   linkify.tlds(markdown_linkify_tlds), linkify.set({ fuzzyLink: true })
 //   mdurl.decode.defaultChars = ";/?:@&=+$,# " (setupUrlDecoding)

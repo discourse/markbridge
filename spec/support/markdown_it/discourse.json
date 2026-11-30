@@ -12,11 +12,15 @@
     "markdown_linkify_tlds": "com|net|org|io|onion|co|tv|ru|cn|us|uk|me|de|fr|fi|gov"
   },
   "sources": {
-    "frontend/discourse-markdown-it/src/setup.js": "1a34bbb9c8d796d8481f17c42cc1bfb35368eac0957102e854ebaf3aa7f4abef",
-    "frontend/discourse-markdown-it/src/engine.js": "89862b3db12b15c9ca3b450ff685cafa126ee538c9a8e152f347dcd949dfefbf",
+    "frontend/discourse-markdown-it/src/setup.js (#makeEngine)": "2b508077d226c954c91c3b17854951f3a4f691189e2d463f0de9e1aba441988f",
+    "frontend/discourse-markdown-it/src/engine.js (makeEngine)": "6127917dea454f4147d903793470f682dc08a363cbc603fa4d1fae12acb8579c",
+    "frontend/discourse-markdown-it/src/engine.js (makeMarkdownIt)": "b0859be449c34fbf4b28ae0c44479a83cfd9b48c232e4f1077f85d5e368cbac0",
+    "frontend/discourse-markdown-it/src/engine.js (setupUrlDecoding)": "d5dac7946e82adf3444b1f67b6020a5878267a418e09dcac68f512466afe9cd1",
     "frontend/discourse-markdown-it/src/features/newline.js": "395daf8b21dd7ae7bf0bb0c6022bf5df53d9a033ed79d9e486fb8af97eef4f74",
     "frontend/discourse-markdown-it/src/features/paragraph.js": "90f25e079b7417f64cef64f1b60e54e546fa2e2c1a2e47506f5d85ae828f22c4",
-    "frontend/discourse-markdown-it/src/features/custom-typographer-replacements.js": "c4f51afab19ff27d93f42350d635b2d2682ac1ad9ea9e7223d62f6484358babb",
+    "frontend/discourse-markdown-it/src/features/custom-typographer-replacements.js": "c4f51afab19ff27d93f42350d635b2d2682ac1ad9ea9e7223d62f6484358babb"
+  },
+  "engine_sources": {
     "lib/pretty_text/core_bundle.rb": "19e619a945a32f75ad2a1f5d3e94206ae6ffee86fd9d30cdfa4dfab28f6f6a9c",
     "frontend/pretty-text-processor/build.mjs": "17f77697348cf483e538ef7f2f392e3bfd92904dd4b2149c37b405d83c4880da",
     "frontend/pretty-text-processor/pretty-text-ruby-interface.js": "159fc34d3b8a46b77cb40f9e5e898db84eb67d6cb55c9978cf7fe0366d755487",
