@@ -1,5 +1,5 @@
 {
-  "commit": "a672f97a50b352e3ff18caccb6a4cf89c53d115f",
+  "commit": "fd1d49c6254ac4d2ece4e7bbc1fd95aca9a40969",
   "packages": {
     "linkify-it": "6.1.0",
     "markdown-it": "15.0.3"
@@ -12,7 +12,7 @@
     "markdown_linkify_tlds": "com|net|org|io|onion|co|tv|ru|cn|us|uk|me|de|fr|fi|gov"
   },
   "sources": {
-    "frontend/discourse-markdown-it/src/setup.js": "3739a7817e41ddef8c6e03f6f24065de0eca03ab74e62a124a80c3364bac5810",
+    "frontend/discourse-markdown-it/src/setup.js": "1a34bbb9c8d796d8481f17c42cc1bfb35368eac0957102e854ebaf3aa7f4abef",
     "frontend/discourse-markdown-it/src/engine.js": "89862b3db12b15c9ca3b450ff685cafa126ee538c9a8e152f347dcd949dfefbf",
     "frontend/discourse-markdown-it/src/features/newline.js": "395daf8b21dd7ae7bf0bb0c6022bf5df53d9a033ed79d9e486fb8af97eef4f74",
     "frontend/discourse-markdown-it/src/features/paragraph.js": "90f25e079b7417f64cef64f1b60e54e546fa2e2c1a2e47506f5d85ae828f22c4",
@@ -27,7 +27,7 @@
     "plugins/discourse-events/assets/javascripts/discourse/lib/discourse-markdown/discourse-post-event-block.js": "5197af23c126ea1d1229bb0fb1ad894f6092218f41547d55913d721ce13e534d"
   },
   "discourse_bbcode": {
-    "commit": "a34d3ab3dfff8764a803498c19913d6d291a6284",
+    "commit": "2fd9ad253a26763d20f99543610c1a6cfc7f83b5",
     "sources": {
       "assets/javascripts/lib/discourse-markdown/bbcode.js": "64eb8c890871bf3254ea80be66dc4a77152d1c8b81501a958f8bbda62f56bd23",
       "assets/javascripts/lib/discourse-markdown/bbcode-values.js": "5628469d4a98443e46bf10ae524c5c82573ceece4924a098d988188e711085cb"
