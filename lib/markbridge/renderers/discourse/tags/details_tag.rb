@@ -17,8 +17,9 @@ module Markbridge
         # with the title HTML-escaped.
         #
         # With +bbcode: false+, for a site without the plugin, the title is
-        # a paragraph in bold in front of the content. Discourse core's
-        # sanitizer has no +<details>+, so there is no HTML form.
+        # a paragraph in bold in front of the content. There is no HTML
+        # form: Discourse core keeps a raw +<details>+ only since
+        # discourse/discourse#46648, older versions strip it.
         class DetailsTag < Tag
           DEFAULT_TITLE = "Summary"
           private_constant :DEFAULT_TITLE

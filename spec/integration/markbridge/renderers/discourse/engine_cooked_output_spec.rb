@@ -334,17 +334,26 @@ RSpec.describe "cooked output of the Discourse engine", :discourse_engine do
       expect(cooked.css("details, span.spoiler")).to be_empty
     end
 
-    it "strips a raw <details> and a styled span, which is why the plain forms are Markdown" do
+    it "strips the style of a span, which is why colors and sizes are text" do
       cooked =
         Nokogiri::HTML5.fragment(
-          DiscourseEngineCooker.cook(
-            %(<details><summary>T</summary>x</details> <span style="color:red">y</span>),
-            profile: :none,
-          ),
+          DiscourseEngineCooker.cook(%(<span style="color:red">y</span>), profile: :none),
         )
 
-      expect(cooked.css("details")).to be_empty
       expect(cooked.at_css("span")["style"]).to be_nil
+    end
+
+    # Core allows "details.moderation-guideline" since
+    # discourse/discourse#46648, and a tag with a class in the allow list
+    # is allowed without the class too. Older versions strip the tag, so
+    # the plain form of a details block stays Markdown.
+    it "keeps a raw <details>" do
+      cooked =
+        Nokogiri::HTML5.fragment(
+          DiscourseEngineCooker.cook("<details><summary>T</summary>x</details>", profile: :none),
+        )
+
+      expect(cooked.at_css("details > summary").text).to eq("T")
     end
   end
 end
