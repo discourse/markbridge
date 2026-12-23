@@ -22,10 +22,10 @@ GEM
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
     jar-dependencies (0.6.2-java)
-    json (3.3.0)
-    json (3.3.0-java)
+    json (3.3.2)
+    json (3.3.2-java)
     language_server-protocol (3.17.0.6)
-    lefthook (2.3.2)
+    lefthook (2.3.3)
     lint_roller (1.1.0)
     logger (1.7.0)
     mini_portile2 (2.8.9)
@@ -160,7 +160,7 @@ GEM
       rack-protection (= 4.2.2)
       rack-session (>= 2.0.0, < 3)
       tilt (~> 2.0)
-    sorbet-runtime (0.6.13774)
+    sorbet-runtime (0.6.13807)
     syntax_tree (6.3.0)
       prettier_print (>= 1.2.0)
     tilt (2.10.0)
@@ -218,10 +218,10 @@ CHECKSUMS
   io-console (0.9.6-java) sha256=d7d35f6b58d90a10acba96fb2fab2a3cc9e60cf6bc9fbf22257f02833563063c
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
   jar-dependencies (0.6.2-java) sha256=3196d7c5b63a221e0593c260c449e3a36dbbde733ec34260109ebd50546cb8e5
-  json (3.3.0) sha256=94cf56d788d6c3f7728e8e8d8d1a33f6423f8497a65239c0710dd6a3320f4a0a
-  json (3.3.0-java) sha256=dc1ec2e82e20c08b25f51de71f7f53337ffa6beba3080bdefd348f6789f29ab4
+  json (3.3.2) sha256=c0bb984ea82012f44b89384d10769b0898030c1068acc5f1cd1b4f2d7ff17759
+  json (3.3.2-java) sha256=cb1441ff39f3cf94715ace7b8413f87a2c2e9273cb709f5686c11138162b28bb
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
-  lefthook (2.3.2) sha256=241340c6f5afc93b1fd5bff7f2bc1e9db6cb96eb7b7193c7c6cad5eb0f8a410e
+  lefthook (2.3.3) sha256=66b98932d7c2c395e216501b71841124693273206d3d04d280178209219b9443
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   markbridge (0.5.1)
@@ -283,7 +283,7 @@ CHECKSUMS
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
   sinatra (4.2.2) sha256=3a0e63c600eb65d7ad6fa0d597a9533f2870d1862cc63ab7b0f7f0ad449ad42f
-  sorbet-runtime (0.6.13774) sha256=f6fec0588525a3c8782fe5730c7260e9d7c011bfb0e49d56cabe250a19237044
+  sorbet-runtime (0.6.13807) sha256=757f7b5c3960770d0762696497fc3ffedf2c4c9e8bf741698d163e8b0dd7d886
   syntax_tree (6.3.0) sha256=56e25a9692c798ec94c5442fe94c5e94af76bef91edc8bb02052cbdecf35f13d
   tilt (2.10.0) sha256=b8c832e193e7e1c70a05d1c7154702499982d383c510c89d53127be468bba4f7
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
